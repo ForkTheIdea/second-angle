@@ -1,10 +1,65 @@
 # Second Angle
 
-**The birthday video shows the candles. Who filmed Dad trying to get the cake through the revolving door?**
+**“The diner’s gone. We’re still here.”**
 
-Give three people three different jobs. Second Angle turns one moment into a set of requests you can send to friends, matching prompts for image or video tools, and three starting points for editing the results. It runs offline in a desktop browser.
+That was the line under Panama City in [our last project](https://github.com/ForkTheIdea/map-print-shop). We had a map of the place. Then we wondered what we’d find if we could scroll back through the camera roll from that night.
 
-## Make a scene in a minute
+What if you could make the photo you wish someone had taken?
+
+## Try it right here
+
+Think of a place you used to go with someone. Before you tell them what you remember, ask them one question.
+
+> If I walked in there right now, what’s the first little thing I’d recognize?
+
+Keep their answer. It’s the part a generator couldn’t know.
+
+<details>
+<summary><strong>Try our fictional diner example</strong></summary>
+
+We’d put a folded sugar packet under the short leg of the table. Every time somebody pulled it out to sweeten their coffee, the whole table started rocking again.
+
+</details>
+
+### 1. Make the missing photo
+
+Copy this into an image tool. Swap the place and the detail for yours.
+
+```text
+An ordinary late-night diner in Panama City. Vertical phone photo taken
+from a booth by someone leaning down to see why the table wobbles.
+A folded pink sugar packet sits beneath the short chrome table leg.
+The edge of a friend’s sneaker is cut off on the left. Fluorescent light
+overhead, faint red light from the window. Focus on the tile grout just
+behind the packet. Leave the rest of the room incidental.
+```
+
+Try it again from across the booth, with a hand reaching down out of frame. Which one would you send your friend? Ask what feels wrong before you tell them what you changed.
+
+### 2. Give it eight seconds
+
+Use the still you chose as the starting frame in an image-to-video tool. Describe only what changes.
+
+```text
+One continuous handheld shot. For two seconds nothing happens.
+A hand slides the sugar packet out. The table tips slightly and the
+phone lifts a beat late to catch the coffee rippling in its cup.
+Keep the same booth, light and floor. No cuts or dramatic camera moves.
+```
+
+If the cup changes shape or the room shifts, stay on the table leg for the whole shot. You can film a real cup at home and cut to it. That’s a useful place to connect two tools.
+
+### 3. Give your friend the last edit
+
+Send it privately as an imagined recreation. Ask **“What did I get wrong?”** Their correction becomes the next version. If they say it was a matchbook, you’ve got your next prompt.
+
+## How we got here
+
+We started with Midjourney when the new creative tools began showing up. Over time we found ourselves passing a still to a motion tool, cutting in something we filmed ourselves, then taking the result through one last edit.
+
+Picture a small ComfyUI workflow. Some of the connections live on our computers. A lot of them are still in our heads. This is the first one we’re sharing from our multimedia studio.
+
+## Use the offline editor
 
 Download the repository from **Code → Download ZIP**, unzip it and open **index.html** in desktop Chrome. Keep the two JavaScript files beside it. No server, account, API key or install.
 
@@ -13,19 +68,13 @@ Download the repository from **Code → Download ZIP**, unzip it and open **inde
 3. Open a local photo or short clip. Select a perspective to set the crop, exposure, texture and handheld motion. Adjust the sliders and toggle **Original** to compare.
 4. Save a JPG or a silent clip. Bring the exports into your usual editor. Try opening on the reaction and delaying the reveal by two seconds.
 
-| Perspective | What to capture | Why it matters |
-| --- | --- | --- |
-| The witness | The server takes the pie to the wrong table. | Establishes the mistake. |
-| The accomplice | Your friend tries to keep a straight face. | Gives the audience somebody to laugh with. |
-| The evidence | The blue candle, now on a stranger’s table. | Lands the joke without an explanation. |
+Choose **The evidence** for the sugar packet. Start with handheld at zero if your clip already moves. Use **Save workflow** to take the still prompt, motion directions and editing settings into another tool.
 
-## Try another story
+## Where would you take it?
 
-**For a teammate** — Ask three people to film the same game. One follows the play, another watches the bench, the third catches the muddy boots in the car. Cut from silence before the kick to the bench erupting.
+Make a birthday card from the kitchen where everyone ended up after the party. Rebuild the view from the back seat of your first car. Ask two siblings to recreate the same room independently and put the results side by side.
 
-**For yourself** — Document the last week in your apartment. Shoot the empty room from the doorway, your face when the echo hits and the tiny patch of wall where the height marks used to be.
-
-**For the group chat** — Imagine a reunion in 2046. Agree on one detail that has survived twenty years, like a dented red cooler. Generate each imagined view separately and label the finished piece as fiction.
+If you get stuck, [tell us about the shot](https://github.com/ForkTheIdea/second-angle/issues). Which tools are you using? What changes when you pass the shot between them? We’d love to help you expand your studio. Keep personal media private.
 
 ## How it works
 
@@ -36,7 +85,5 @@ The browser draws each frame on a canvas. Photos are limited to 4096 pixels on t
 ## Fork it
 
 Change the three directions and slider defaults in [camera.js](camera.js). The values are crop percentage, exposure adjustment, texture strength and handheld amount. [studio.js](studio.js) handles preview and export. Run `node test.cjs` to check the prompts, control references and framing math.
-
-We started experimenting with Midjourney and kept finding ways to connect separate creative tools. This is the first piece of our multimedia workflow we’re sharing. Show us a shot you’re trying to make and tell us where the process gets stuck.
 
 *Fork the Idea · Take an idea. Make it yours.*
