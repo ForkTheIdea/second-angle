@@ -221,3 +221,13 @@ el('workflow').onclick=()=>{
   download(new Blob([lines.join('\n\n')],{type:'text/plain'}),'workflow.txt');
 };
 select(0);
+
+function pickExample(a) {
+  el('pickA').setAttribute('aria-pressed',String(a));
+  el('pickB').setAttribute('aria-pressed',String(!a));
+  el('reveal').textContent=a
+    ? 'We aimed for A. The flowers crowd the lens and even the parked car stays sharp. Try 0.5× Ultra wide below.'
+    : 'B could pass for Portrait mode. We aimed for the candid look in A by moving closer and keeping the parking lot sharp. Try 0.5× Ultra wide below.';
+}
+el('pickA').onclick=()=>pickExample(true);
+el('pickB').onclick=()=>pickExample(false);

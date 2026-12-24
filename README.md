@@ -1,8 +1,42 @@
 # iPhone Aesthetic
 
-**Can you make a generated photo or video feel like something a friend just texted you?**
+**Which one feels like a friend just texted it to you, A or B?**
 
-That’s the first experiment we’re sharing from our multimedia studio. Start with one scene. Change how the phone catches it. Then try the same choices on a shot of your own.
+![Two generated views of a friend trying to fit a huge bouquet into a car. A is close with a sharp background. B is framed farther back with a soft background.](comparison.jpg)
+
+Both images are generated. Choose first, then tap your answer.
+
+<details>
+<summary><strong>I picked A</strong></summary>
+
+We aimed for the casual iPhone look in A. The flowers crowd the lens, the car in the background stays sharp and the building leans into the frame. Think about which detail you noticed first.
+
+**Steal this line for your next prompt**
+
+```text
+Hold the phone a step too close. Leave the parked cars in focus and let the edge of the frame cut through the flowers.
+```
+
+</details>
+
+<details>
+<summary><strong>I picked B</strong></summary>
+
+B could feel like a friend using Portrait mode. The softer background and careful framing draw your eye to her face and the ribbon. We aimed for a quick wide-angle phone snap in A.
+
+**Try changing just the camera direction**
+
+```text
+Step back until the whole bouquet fits. Keep the face and the orange ribbon sharp, with a soft background.
+```
+
+</details>
+
+## Your turn
+
+Replace the bouquet with something from your own group chat. Keep the subject the same and change only the camera direction. Show both results to a friend. Ask which one they would have sent and what gave it away.
+
+The comparison above illustrates two different generation directions. The local editor lets you test framing, motion and texture on media you bring to it.
 
 ## Try the same scene two ways
 

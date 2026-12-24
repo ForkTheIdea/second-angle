@@ -35,3 +35,13 @@ assert.equal(progress(2,1,0.5),1);
 assert.equal(progress(0,null,0.5),1);
 assert(progress(1.6,1,0.5)>0 && progress(1.6,1,0.5)<1);
 console.log('Passed 12 prompts, camera settings, control references, exposure settling and frame coverage.');
+const readme=fs.readFileSync('README.md','utf8');
+const jpg=fs.readFileSync('comparison.jpg');
+assert.equal(jpg.readUInt16BE(0),0xffd8);
+assert.equal(jpg.readUInt16BE(jpg.length-2),0xffd9);
+for(const x of ['A','B']){
+  assert(readme.includes('I picked '+x));
+  assert(html.includes('id="pick'+x+'"'));
+}
+assert(html.includes('src="comparison.jpg"') && readme.includes('](comparison.jpg)'));
+console.log('A/B example and reveal controls present.');

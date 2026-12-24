@@ -22,10 +22,21 @@ canvas{max-width:100%;max-height:52vh}#stage p{padding:30px;color:#ccc}fieldset{
 input[type=range]{width:100%;min-width:0}output{text-align:right;color:#ff936f}#note{font-size:14px;color:#e2dece}
 footer{padding:20px 0;border-top:1px solid;margin-top:30px}video{width:100%;max-height:150px}
 @media(max-width:850px){main{display:block}.panel{margin-top:24px}nav button{flex:auto;font-size:14px}}
+.quiz{margin-top:14px;border:1px solid #b6b3a7;border-radius:10px;padding:12px 16px}
+.quiz summary{font-weight:650;cursor:pointer}.quiz img{display:block;width:100%;height:auto;border-radius:8px;margin:14px 0}
+.quiz .line button{flex:1}.quiz p{margin-bottom:6px}
 </style>
 <header><span>◩ &nbsp; Fork the Idea</span><span>Second Angle &nbsp; / &nbsp; 01</span></header>
 <h1>iPhone <em>Aesthetic.</em></h1>
 <p>One scene, six phone-camera looks. Try a prompt or open a photo or clip to compare the edits.</p>
+<details class="quiz">
+<summary>Take the A/B challenge · Which one feels like a friend sent it?</summary>
+<div style="max-width:760px;margin:auto">
+<img src="comparison.jpg" alt="A and B show two generated photographs of a woman laughing with a bouquet beside a car.">
+<div class="line"><button id="pickA">A · Left</button><button id="pickB">B · Right</button></div>
+<p role="status" id="reveal">Both images are generated. Make a choice to reveal the camera direction.</p>
+</div>
+</details>
 <main>
 <section>
 <div class="line"><small>01 / Choose a look</small><select id="mode" aria-label="Prompt type"><option>Photo</option><option>Video</option></select></div>
