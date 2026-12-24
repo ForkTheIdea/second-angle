@@ -1,29 +1,37 @@
 const assert=require('node:assert/strict');
-const {angles,brief,framing}=require('./camera.js');
+const {looks,brief,framing,brightness,progress}=require('./camera.js');
 const fs=require('node:fs');
 const html=fs.readFileSync('index.html','utf8');
 const code=fs.readFileSync('studio.js','utf8');
 new Function(code);
 for(const [,id] of code.matchAll(/el\('([^']+)'\)/g)) assert(html.includes('id="'+id+'"'),id);
+assert.equal(looks.length,6);
 for(const mode of ['Photo','Video']){
-  const cards=angles.map((a,i)=>brief('Test moment','blue candle',mode,i));
-  assert.equal(new Set(cards.map(c=>c.direction)).size,3);
+  const cards=looks.map((a,i)=>brief('A friend laughing','orange ribbon',mode,i));
+  assert.equal(new Set(cards.map(c=>c.direction)).size,looks.length);
   for(const c of cards){
-    for(const field of [c.direction,c.message]){
-      assert(field.includes('blue candle') && field.includes('Test moment'));
-      if(mode==='Photo')assert(!/seconds|film |video/i.test(field));
+    assert(c.direction.includes('orange ribbon') && c.direction.includes('A friend laughing'));
+    assert(c.direction.includes('iPhone') && c.tip.length>5);
+    assert.equal(!!c.motion,mode==='Video');
+    if(mode==='Photo')assert(!/seconds|film |video/i.test(c.direction));
+    else assert(c.direction.includes('eight-second'));
+  }
+}
+for(const {values} of looks)assert.equal(values.length,8);
+for(const [w,h] of [[1080,1920],[1920,1080],[720,720]]){
+  assert.deepEqual(framing(w,h,0,0,0),[0,0,w,h]);
+  for(let t=0;t<60;t+=1/30){
+    for(const [crop,x,y,,,,drift] of [...looks.map(l=>l.values),[55,100,-100,0,0,0,100],[55,-100,100,0,0,0,100]]){
+      const [left,top,cw,ch]=framing(w,h,t,crop,drift,x,y);
+      assert(left<=0 && top<=0 && left+cw>=w-1e-8 && top+ch>=h-1e-8);
     }
   }
 }
-for(const [w,h] of [[1080,1920],[1920,1080],[720,720]]){
-  assert.deepEqual(framing(w,h,0,0,0),[0,0,w,h]);
-  for(let t=0;t<60;t+=1/30)for(const m of [0,9,38,100]){
-    const [x,y,cw,ch]=framing(w,h,t,0,m);
-    assert(x<=0 && y<=0 && x+cw>=w && y+ch>=h);
-  }
-}
-const moment=html.match(/<textarea[^>]+>([^<]+)/)[1];
-const detail=html.match(/id="detail" value="([^"]+)/)[1];
-assert(brief(moment,detail,'Video',2).motion.includes('packet'));
-assert(!brief(moment,'a matchbook','Video',2).motion.includes('packet'));
-console.log('Passed shot cards, control references and crop coverage.');
+assert(brightness(0,40,0)>brightness(0,40,1));
+assert(Math.abs(brightness(0,40,5))<0.001);
+assert.equal(progress(1,1,0.5),0);
+assert.equal(progress(1.5,1,0.5),0);
+assert.equal(progress(2,1,0.5),1);
+assert.equal(progress(0,null,0.5),1);
+assert(progress(1.6,1,0.5)>0 && progress(1.6,1,0.5)<1);
+console.log('Passed 12 prompts, camera settings, control references, exposure settling and frame coverage.');

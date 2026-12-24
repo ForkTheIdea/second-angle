@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Second Angle · Fork the Idea</title>
+<title>iPhone Aesthetic · Second Angle · Fork the Idea</title>
 <style>
 *{box-sizing:border-box}body{background:#f4f0e6;color:#20211f;font:16px/1.48 system-ui;margin:0 auto;width:min(1180px,92%)}
 header,nav,.line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -14,34 +14,38 @@ textarea,select,input[type=text]{background:#fffdf7;border:1px solid #b6b3a7;bor
 textarea,input[type=text]{width:100%;display:block;margin:6px 0 14px;resize:vertical}
 button,.pick{border:1px solid currentColor;border-radius:6px;background:transparent;padding:10px 12px;cursor:pointer;font-weight:600}
 button:hover,.pick:hover{outline:2px solid #f66c42}button[aria-pressed=true],.accent{background:#b23619;color:white;border-color:#b23619}
-button:disabled{opacity:.5;cursor:default}nav{margin:20px 0}article{border-top:1px solid #a3a298;padding:16px 0}
+button:disabled{opacity:.5;cursor:default}nav{margin:20px 0;display:grid;grid-template-columns:1fr 1fr}#tip{font-size:14px;color:#62594c}article{border-top:1px solid #a3a298;padding:16px 0}
 .panel{background:#20211f;color:#fbf9ef;padding:20px;border-radius:12px;align-self:start}
 #stage{background:#10110f;display:grid;place-items:center;min-height:240px;margin:16px 0;text-align:center;border:1px dashed #777;overflow:hidden}
 canvas{max-width:100%;max-height:52vh}#stage p{padding:30px;color:#ccc}fieldset{padding:0;border:none;margin:0;min-width:0}
-#knobs label{display:grid;grid-template-columns:96px 1fr 42px;gap:8px;padding:5px 0;align-items:center;font-size:14px}
+#knobs label{display:grid;grid-template-columns:112px 1fr 42px;gap:8px;padding:5px 0;align-items:center;font-size:14px}
 input[type=range]{width:100%;min-width:0}output{text-align:right;color:#ff936f}#note{font-size:14px;color:#e2dece}
 footer{padding:20px 0;border-top:1px solid;margin-top:30px}video{width:100%;max-height:150px}
 @media(max-width:850px){main{display:block}.panel{margin-top:24px}nav button{flex:auto;font-size:14px}}
 </style>
-<header><span>◩ &nbsp; Fork the Idea</span><span>Offline studio &nbsp; / &nbsp; 01</span></header>
-<h1>Second <em>Angle.</em></h1>
-<p>What’s the photo you wish someone had taken?</p>
+<header><span>◩ &nbsp; Fork the Idea</span><span>Second Angle &nbsp; / &nbsp; 01</span></header>
+<h1>iPhone <em>Aesthetic.</em></h1>
+<p>One scene, six phone-camera looks. Try a prompt or open a photo or clip to compare the edits.</p>
 <main>
 <section>
-<div class="line"><small>01 / Plan the shot</small><select id="mode" aria-label="Shot type"><option>Video</option><option>Photo</option></select></div>
-<label>What happened?<textarea id="moment" rows="3">Late at night in a Panama City diner, a friend pulls the sugar packet out from under the table leg. The table wobbles.</textarea></label>
-<label>What ties the shots together?<input type="text" id="detail" value="a folded pink sugar packet under a chrome table leg"></label>
-<nav id="choices" aria-label="Perspective"></nav>
-<article><div class="line"><small>Send to a friend</small><button data-copy="ask">Copy request</button></div><p id="ask"></p></article>
-<article><div class="line"><small>For your creative tools</small><button data-copy="prompt">Copy prompt</button></div><p id="prompt"></p></article>
-<button id="save">Save all three shot cards ↓</button> <button id="workflow">Save workflow ↓</button>
+<div class="line"><small>01 / Choose a look</small><select id="mode" aria-label="Prompt type"><option>Photo</option><option>Video</option></select></div>
+<nav id="choices" aria-label="Camera look"></nav>
+<label>What’s in the frame?<textarea id="moment" rows="2">A friend laughs while trying to fit a giant bouquet into the back seat of a small car.</textarea></label>
+<label>Detail to keep<input type="text" id="detail" value="a bright orange ribbon hanging out of the door"></label>
+<article><div class="line"><small>Image or video prompt</small><button data-copy="prompt">Copy prompt</button></div><p id="prompt"></p><p id="tip"></p></article>
+<button id="save">Save all six prompts ↓</button> <button id="workflow">Save this workflow ↓</button>
 <p role="status" id="feedback"></p>
 </section>
 <section class="panel">
-<div class="line"><small>02 / Finish the shot</small><button id="open">+ Open media</button><input type="file" id="file" accept="image/*,video/*" hidden></div>
-<div id="stage"><p id="intro">Open a photo or short clip to preview the look.<br>Nothing leaves this browser.</p><canvas hidden></canvas></div>
+<div class="line"><small>02 / Try it on your media</small><button id="open">+ Open media</button><input type="file" id="file" accept="image/*,video/*" hidden></div>
+<div id="stage"><p id="intro">Open your own photo or clip.<br>Switch looks, then tap Original to compare.<br>Nothing leaves this browser.</p><canvas hidden></canvas></div>
 <video hidden playsinline controls muted></video>
 <fieldset id="edit"><div id="knobs"></div>
+<div id="timing" hidden>
+<p>Set a crop and offsets for the end of the move. Pause the source at the action, then mark it.</p>
+<div class="line"><button id="mark">Mark action</button><output id="at">No mark</output><button id="clear">Clear</button></div>
+<label>Delay <output id="seconds">0.5 s</output><input id="delay" type="range" min="0" max="2" step="0.1" value="0.5"></label>
+</div>
 <div class="line"><button id="compare" aria-pressed="false">Original</button><button id="still" disabled>Save JPG</button><button id="clip" class="accent" disabled>Save clip</button></div></fieldset>
 <p id="note" role="status">Video exports are silent. Keep the source audio in your timeline.</p>
 </section>

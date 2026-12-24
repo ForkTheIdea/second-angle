@@ -3,6 +3,7 @@ const el = id => document.getElementById(id);
 const canvas = document.querySelector('canvas');
 const video = document.querySelector('video');
 const ctx = canvas.getContext('2d');
+const buffer=document.createElement('canvas');
 const grain = document.createElement('canvas');
 grain.width = grain.height = 192;
 const g = grain.getContext('2d');
@@ -14,13 +15,13 @@ for (let i=0; i<tile.data.length; i+=4) {
 g.putImageData(tile,0,0);
 const texture = ctx.createPattern(grain,'repeat');
 let active=0, media, url, original=false, recording=false;
-const inputs = ['Crop','Exposure','Texture','Handheld'].map((name,i)=>{
+const inputs = ['Crop','Horizontal','Vertical','Exposure','Texture','Softness','Drift','Light settle'].map((name,i)=>{
   const label=document.createElement('label');
   const input=document.createElement('input');
   const out=document.createElement('output');
-  Object.assign(input,{type:'range',min:i===1?-30:0,max:[50,30,25,100][i]});
+  Object.assign(input,{type:'range',min:[0,-100,-100,-30,0,0,0,0][i],max:[55,100,100,30,25,10,100,50][i]});
   input.setAttribute('aria-label',name);
-  input.oninput=()=>{out.value=input.value;paint()};
+  input.oninput=()=>{out.value=input.value;if(original)compare(false);else paint()};
   label.append(name,input,out);
   el('knobs').append(label);
   return input;
@@ -38,16 +39,16 @@ function card(i){
     el('detail').value.trim() || 'the same surroundings',el('mode').value,i);
 }
 function update(){
-  el('ask').textContent=card(active).message;
+  el('tip').textContent=card(active).tip;
   el('prompt').textContent=card(active).direction;
 }
 function select(i){
   active=i;
   [...el('choices').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
-  inputs.forEach((input,j)=>{input.value=angles[i].values[j];input.oninput()});
+  inputs.forEach((input,j)=>{input.value=looks[i].values[j];input.oninput()});
   update();
 }
-angles.forEach((a,i)=>{
+looks.forEach((a,i)=>{
   const b=document.createElement('button');
   b.textContent=a.title;
   b.onclick=()=>select(i);
@@ -64,17 +65,39 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
     el('feedback').textContent='Text selected. Use Copy to finish.';
   }
 });
-el('save').onclick=()=>download(new Blob([angles.map((a,i)=>
-  [a.title,card(i).message,card(i).direction].join('\n\n')).join('\n\n———\n\n')],{type:'text/plain'}),'shots.txt');
+el('save').onclick=()=>download(new Blob([looks.map((a,i)=>
+  [a.title,card(i).tip,card(i).direction].join('\n\n')).join('\n\n———\n\n')],{type:'text/plain'}),'looks.txt');
 
+let mark=null;
+function setMark(value){
+  mark=value;
+  el('at').value=mark===null?'No mark':mark.toFixed(2)+' s';
+  compare(false);
+}
+el('mark').onclick=()=>setMark(video.currentTime);
+el('clear').onclick=()=>setMark(null);
+el('delay').oninput=()=>{
+  el('seconds').value=el('delay').value+' s';
+  compare(false);
+};
 function paint(){
   if(!media || (media===video && video.readyState<2)) return;
   const {width:w,height:h}=canvas;
-  const [crop,exposure,noise,shake]=inputs.map(x=>Number(x.value));
+  const [crop,offsetX,offsetY,ev,noise,soft,shake,settle]=inputs.map(x=>Number(x.value));
   const t=media===video?video.currentTime:0;
   if(original){ctx.drawImage(media,0,0,w,h);return}
   ctx.save();
-  ctx.drawImage(media,...framing(w,h,t,crop,media===video?shake:0));
+  const exposure=brightness(ev,media===video?settle:0,t);
+  const mix=progress(t,mark,Number(el('delay').value));
+  const [x,y,width,height]=framing(w,h,t,crop,media===video?shake:0,offsetX*mix,offsetY*mix);
+  // Downsample first to soften the fine detail without darkening frame edges.
+  if(soft){
+    const shrink=1-soft*0.065;
+    const sw=Math.max(1,Math.round(w*shrink)), sh=Math.max(1,Math.round(h*shrink));
+    if(buffer.width!==sw || buffer.height!==sh){buffer.width=sw; buffer.height=sh}
+    buffer.getContext('2d').drawImage(media,0,0,sw,sh);
+    ctx.drawImage(buffer,x,y,width,height);
+  }else ctx.drawImage(media,x,y,width,height);
   if(exposure){
     ctx.globalAlpha=Math.abs(exposure)/150;
     ctx.fillStyle=exposure>0?'white':'black';
@@ -110,6 +133,8 @@ el('file').onchange=()=>{
   video.load();
   if(url) URL.revokeObjectURL(url);
   media=null;
+  el('timing').hidden=true;
+  setMark(null);
   canvas.hidden=video.hidden=el('still').disabled=el('clip').disabled=true;
   el('intro').hidden=false;
   el('intro').textContent='Opening…';
@@ -127,7 +152,7 @@ el('file').onchange=()=>{
     canvas.height=Math.max(2,2*Math.round(h*ratio/2));
     el('intro').hidden=true;
     canvas.hidden=el('still').disabled=false;
-    video.hidden=inputs[3].disabled=!movie;
+    el('timing').hidden=video.hidden=inputs[6].disabled=inputs[7].disabled=!movie;
     el('clip').disabled=!movie || !canvas.captureStream || !window.MediaRecorder;
     el('note').textContent=canvas.width+' × '+canvas.height+(movie?' · Play the source below the preview. Clip exports are silent.':' · Ready to save.');
     compare(false);
@@ -186,12 +211,13 @@ el('workflow').onclick=()=>{
   const moment=el('moment').value.trim() || 'An ordinary afternoon.';
   const detail=el('detail').value.trim() || 'the same surroundings';
   const lines=[
-    angles[active].title,
+    looks[active].title,
     '01 / Still image', brief(moment,detail,'Photo',active).direction,
     '02 / Animate the still', 'Eight seconds, one shot. '+brief(moment,detail,'Video',active).motion+' Preserve the original setting and light.',
     '03 / Finish locally', inputs.map(x=>x.getAttribute('aria-label')+' '+x.value).join(' · '),
-    '04 / Share as a recreation', 'Ask your friend what they remember differently.'
+    mark===null?'No timed reframe':'Action at '+mark.toFixed(2)+' s, delay '+el('delay').value+' s',
+    '04 / Compare', 'Toggle Original. Keep only the adjustments that help the phone-camera effect.'
   ];
   download(new Blob([lines.join('\n\n')],{type:'text/plain'}),'workflow.txt');
 };
-select(2);
+select(0);
