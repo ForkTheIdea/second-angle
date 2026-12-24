@@ -27,11 +27,15 @@ const angles = [
 function brief(moment, detail, format, index) {
   const a = angles[index];
   const video = format === 'Video';
+  const diner = index===2 && moment.startsWith('Late at night in a Panama City diner,') && detail==='a folded pink sugar packet under a chrome table leg';
+  const motion = diner ? 'Hold for two seconds. A hand slides the packet out. The table tips slightly. Follow a beat late to catch the coffee rippling in its cup.' : a.move;
+  const scene = diner ? 'Late at night in a Panama City diner, looking down from the booth before the table starts to wobble. A sneaker is cut off at the edge. Fluorescent light and a faint red reflection on the tile.' : moment;
   return {
+    motion: video ? motion : '',
     direction: [video ? 'One uninterrupted eight-second phone video.' : 'A single candid phone photograph.',
-      moment, 'Continuity detail — ' + detail, a.frame, video ? a.move : 'Catch an unposed instant.',
+      scene, 'Continuity detail — ' + detail, a.frame, video ? motion : 'Catch an unposed instant.',
       'Vertical 9:16, available light, realistic proportions, no captions or camera overlay.'].join(' '),
-    message: [moment, a.ask, 'Look for ' + detail, video ? 'Eight seconds, vertical.' : 'One vertical photo is enough.'].join(' ')
+    message: [moment, a.ask, 'Look for ' + detail + '.', video ? 'Eight seconds, vertical.' : 'One vertical photo is enough.'].join(' ')
       .replace(video ? /$^/ : /Film what happens and keep rolling through the first laugh\./, 'Catch the first laugh.')
       .replace(video ? /$^/ : /Film it up close and hold for a beat\./, 'Take a close-up.')
   };
