@@ -182,4 +182,16 @@ el('clip').onclick=async()=>{
     recording=false;
   }
 };
-select(0);
+el('workflow').onclick=()=>{
+  const moment=el('moment').value.trim() || 'An ordinary afternoon.';
+  const detail=el('detail').value.trim() || 'the same surroundings';
+  const lines=[
+    angles[active].title,
+    '01 / Still image', brief(moment,detail,'Photo',active).direction,
+    '02 / Animate the still', 'Eight seconds, one shot. '+brief(moment,detail,'Video',active).motion+' Preserve the original setting and light.',
+    '03 / Finish locally', inputs.map(x=>x.getAttribute('aria-label')+' '+x.value).join(' · '),
+    '04 / Share as a recreation', 'Ask your friend what they remember differently.'
+  ];
+  download(new Blob([lines.join('\n\n')],{type:'text/plain'}),'workflow.txt');
+};
+select(2);
