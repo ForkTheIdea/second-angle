@@ -174,11 +174,14 @@ window.onresize=()=>{if(!busy){resize();draw()}};
 $('split').oninput=e=>{$('stage').style.setProperty('--split',e.target.value+'%');draw()};
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>view(b.dataset.mode));
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>choose(b.dataset.preset));
-for(const name of ['Original',...C.names]) $('preset').add(new Option(name,name));
+for(const name of ['Original',...C.names,'Custom']) $('preset').add(new Option(name,name));
 $('preset').onchange=e=>choose(e.target.value);
 $('random').onclick=()=>{
-  const other=C.names.filter(name=>name!==s.name);
-  choose(other[Math.floor(Math.random()*other.length)]);
+  const pick=(low,high)=>Math.round(low+(high-low)*Math.random());
+  s=C.read({...s,name:'Custom',brightness:pick(-12,10),warmth:pick(-55,58),contrast:pick(90,158),
+    saturation:pick(0,180),noise:pick(6,56),vignette:pick(10,68),sharpness:pick(18,78)});
+  if(mode==='source') view('edit');
+  values();
 };
 $('reset').onclick=()=>{s=C.read({name:'Original'});values();say('The picture is reset. Your trim is unchanged.')};
 for(const k in C.options) $(k).onchange=e=>{

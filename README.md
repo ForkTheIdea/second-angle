@@ -1,4 +1,4 @@
-# Second Angle · iPhone Aesthetic
+# Second Angle
 
 **How would this scene feel if a friend had filmed it on their phone?**
 
@@ -18,7 +18,7 @@ The two-second example pairs the supplied source with a **Paparazzi Flash** rend
 4. In **Edit**, tap **2×** and click toward the person reacting to the moment. Try **½×** for the replay. Play both versions.
 5. **Export video** saves the edit without the divider or guides. **Save recipe** makes a tiny JSON file. Send that to a friend and have them load it on different footage. What did they have to change?
 
-Try it on a staged music video to get a handheld cutaway, on a birthday clip to catch the person behind the cake, or on a polished generated shot to make it fit between two clips from your camera roll.
+Try it on a staged shoot to get a handheld cutaway, on a birthday clip to catch the person behind the cake, or on a polished generated shot to make it fit between two clips from your camera roll.
 
 ## Cut a sequence
 
@@ -30,7 +30,7 @@ The sound button controls monitoring. **Keep clip audio** controls the export. T
 
 - **Framing** starts with the chosen aspect ratio, then a 1–3× crop. The two position sliders move the crop across available pixels.
 - **Handheld** combines four small rotations over time. Extra space around the crop keeps the corners covered. Set movement to zero for a locked frame.
-- **Color and texture** combine exposure, contrast, saturation, warmth, sharpness, changing grain and edge shading. The 20 looks are editable starting points. They simulate a phone recording and make no claim to reproduce a particular Apple camera pipeline.
+- **Color and texture** combine exposure, contrast, saturation, warmth, sharpness, changing grain and edge shading. The 20 looks are editable starting points. Each one takes a different approach to the look and movement of a phone recording.
 - **Recipes** contain the look, crop, speed, frame rate and aspect ratio. They leave out files, filenames and trim points. In a hosted copy, **Copy look link** puts the settings in the URL fragment. The offline version copies JSON.
 
 ## Export notes

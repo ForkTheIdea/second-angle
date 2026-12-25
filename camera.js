@@ -42,7 +42,7 @@
   }
   function read(input) {
     if(!input || typeof input!=='object' || Array.isArray(input)) throw Error('Choose a Second Angle recipe.');
-    const s=input.name==='Original'?{...defaults,name:'Original'}:preset(input.name);
+    const s=['Original','Custom'].includes(input.name)?{...defaults,name:input.name}:preset(input.name);
     for(const [key,[label,min,max,step]] of Object.entries(controls)) {
       const n=input[key]??s[key];
       if(typeof n!=='number'||!Number.isFinite(n)||n<min||n>max) throw Error('Check '+label+' ('+min+' to '+max+').');
