@@ -1,5 +1,7 @@
 # Second Angle
 
+[**Try the editor**](https://forktheidea.github.io/second-angle/)　·　[**Switch looks on the same two seconds**](https://forktheidea.github.io/second-angle/replay.html)　·　[Watch the 8-second replay](second-angle.mp4)
+
 **How would this scene feel if a friend had filmed it on their phone?**
 
 Open a clip, drag the line across the moving picture, then dial the camera movement up or down. Watch the edges of the frame. A small turn of the wrist can change who you imagine is behind the camera.
@@ -8,7 +10,9 @@ Open a clip, drag the line across the moving picture, then dial the camera movem
 
 **[Download the editor](https://github.com/ForkTheIdea/second-angle/archive/refs/heads/main.zip)** · Unzip the folder and open `index.html` in a recent desktop browser. Choose the included [demo.mp4](demo.mp4) or open your own footage. All processing happens on your device. No account, API key or install required for the browser editor.
 
-The two-second example pairs the supplied source with a **Paparazzi Flash** render. Watch the light above her head and the space around her shoulders as she turns. The right side crops closer, tilts, increases contrast and darkens the corners.
+The [interactive replay](https://forktheidea.github.io/second-angle/replay.html) lets you pause on her smile and switch between the original, **35mm Punch**, **Paparazzi Flash** and **Mono Punch**. All four passes use the same two source seconds. The replay uses renders and cropped controls from our studio, with a pointer added to follow the selections. The independent editor uses its own versions of the looks, so the results vary.
+
+The comparison above pairs the source with a **Paparazzi Flash** render from the included command-line tool. Watch the light above her head and the space around her shoulders as she turns. The right side crops closer, tilts, increases contrast and darkens the corners.
 
 ## Give a friend the same two seconds
 
