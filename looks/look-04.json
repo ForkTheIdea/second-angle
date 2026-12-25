@@ -1,0 +1,17 @@
+{
+  "zoom": 1,
+  "shake": 33,
+  "x": 50,
+  "y": 50,
+  "brightness": 9,
+  "contrast": 120,
+  "saturation": 40,
+  "warmth": -20,
+  "noise": 17,
+  "vignette": 25,
+  "sharpness": 50,
+  "name": "Custom",
+  "aspect": "source",
+  "fps": 30,
+  "speed": 1
+}

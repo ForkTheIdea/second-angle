@@ -178,8 +178,8 @@ for(const name of ['Original',...C.names,'Custom']) $('preset').add(new Option(n
 $('preset').onchange=e=>choose(e.target.value);
 $('random').onclick=()=>{
   const pick=(low,high)=>Math.round(low+(high-low)*Math.random());
-  s=C.read({...s,name:'Custom',brightness:pick(-12,10),warmth:pick(-55,58),contrast:pick(90,158),
-    saturation:pick(0,180),noise:pick(6,56),vignette:pick(10,68),sharpness:pick(18,78)});
+  s=C.read({...s,name:'Custom',brightness:pick(-13,10),warmth:pick(-60,80),contrast:pick(90,170),
+    saturation:pick(0,190),noise:pick(6,56),vignette:pick(10,68),sharpness:pick(18,78)});
   if(mode==='source') view('edit');
   values();
 };

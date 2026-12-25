@@ -11,6 +11,14 @@ assert.throws(()=>C.read({name:'Natural',zoom:Infinity}));
 const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
 const ui=fs.readFileSync(path.join(__dirname,'studio.js'),'utf8');
 for(const [,id] of ui.matchAll(/\$\('([a-zA-Z]+)'\)/g)) assert.ok(html.includes('id="'+id+'"'),id);
+// Ensure every shared look can be loaded and its seven grades are in range.
+const limits=[...ui.matchAll(/(\w+):pick\((-?\d+),(-?\d+)\)/g)];
+assert.equal(limits.length,7);
+for(let i=1;i<=5;i++) {
+  const recipe=JSON.parse(fs.readFileSync(path.join(__dirname,'looks','look-0'+i+'.json'),'utf8'));
+  assert.deepEqual(C.read(recipe),recipe);
+  for(const [,key,min,max] of limits) assert(recipe[key]>=+min&&recipe[key]<=+max,key);
+}
 for(const name of C.names) {
   const recipe=C.read({name});
   assert.deepEqual(C.read(JSON.parse(JSON.stringify(recipe))),recipe);

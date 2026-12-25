@@ -1,16 +1,23 @@
 # Second Angle
 
-[**Try the editor**](https://forktheidea.github.io/second-angle/)　·　[**Switch looks on the same two seconds**](https://forktheidea.github.io/second-angle/replay.html)　·　[Watch the 8-second replay](second-angle.mp4)
-
 **How would this scene feel if a friend had filmed it on their phone?**
 
-Open a clip, drag the line across the moving picture, then dial the camera movement up or down. Watch the edges of the frame. A small turn of the wrist can change who you imagine is behind the camera.
+Second Angle is a small video editor for that one question. Open a clip, drag the divider across the moving picture and change the feel of the shot. Your footage stays on your device.
+
+**[Download the editor and five looks](https://github.com/ForkTheIdea/second-angle/archive/refs/heads/main.zip)** · [Watch the three-preset comparison](second-angle.mp4)
 
 ![The same two seconds, first as shot and then with Paparazzi Flash. The right side crops closer and shifts with a handheld movement.](comparison.gif)
 
-**[Download the editor](https://github.com/ForkTheIdea/second-angle/archive/refs/heads/main.zip)** · Unzip the folder and open `index.html` in a recent desktop browser. Choose the included [demo.mp4](demo.mp4) or open your own footage. All processing happens on your device. No account, API key or install required for the browser editor.
+## Try the five looks from the X video
 
-The [interactive replay](https://forktheidea.github.io/second-angle/replay.html) lets you pause on her smile and switch between the original, **35mm Punch**, **Paparazzi Flash** and **Mono Punch**. All four passes use the same two source seconds. The replay uses renders and cropped controls from our studio, with a pointer added to follow the selections. The independent editor uses its own versions of the looks, so the results vary.
+1. Unzip the download and open `index.html` in a recent desktop browser. No install, API key or account is needed.
+2. Choose **Open clips**, select the included two-second [demo.mp4](demo.mp4) or your own clip, then choose **Edit**.
+3. Choose **Load** and select a JSON file from [looks](looks). The files are numbered in the same order as the video. Compare 01 and 04 on the same paused frame, then press play.
+4. Try **Surprise Me** to vary seven image controls. Adjust **Handheld** separately. Choose **Save recipe** to keep your settings or **Export video** to save the result.
+
+We generated the subject using a prompt from our library. The X video replays five selections from ten Surprise Me presses in our original studio. We rendered the settings in Second Angle and added a pointer to show the changes. Load the recipes for those exact settings. New presses are random.
+
+For a separate comparison, open `replay.html` from the unzipped folder. Switch between the original, **35mm Punch**, **Paparazzi Flash** and **Mono Punch**. These three studio renders illustrate how framing and motion change the scene. The editor's versions can vary.
 
 The comparison above pairs the source with a **Paparazzi Flash** render from the included command-line tool. Watch the light above her head and the space around her shoulders as she turns. The right side crops closer, tilts, increases contrast and darkens the corners.
 
@@ -53,6 +60,8 @@ node render.cjs input.mp4 replay.mp4 second-angle.json speed=0.5 fps=30
 Times are in seconds of the source. The renderer keeps the first audio track when present and adjusts its tempo. Add `audio=off` to omit it. It preserves the cropped resolution with even dimensions, and refuses to overwrite an existing file. The browser and FFmpeg share the same controls and movement model. Their color, sharpening and grain filters can produce slightly different pixels.
 
 ## Build your own studio
+
+We build micro-editors around one creative question at a time. AI should amplify your imagination, never replace it.
 
 We started with Midjourney. Once a still could move, we kept asking how to make that shot feel like it belonged beside footage we filmed ourselves. One of our favorite fixes was to crop a little too close and let the camera move.
 
