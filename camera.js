@@ -1,83 +1,73 @@
-'use strict';
-
-// The first six values affect stills and video. The last two affect only motion.
-// Crop %, horizontal bias, vertical bias, exposure, texture, softness, drift, light settling.
-const looks = [
-  {
-    title:'1× Everyday',
-    shot:'An unposed iPhone photo from a friend standing a step away. Rear camera at chest height. Put the subject just off center. Let the background stay readable and keep the available light.',
-    move:'Hold the phone in one hand. Follow the action a fraction late, correct the framing once, then settle. Keep the same distance.',
-    tip:'Start here. If the original already looks handheld, set drift to zero.',
-    values:[5,24,-8,0,3,0,18,6]
-  },
-  {
-    title:'0.5× Ultra wide',
-    shot:'An iPhone ultra-wide snapshot from very close, slightly below eye level. A hand near the lens looks large. Keep faces near the center. Let the edges stretch gently and show the ceiling or ground.',
-    move:'Take one step back to fit more into the frame. Let the edge of a sleeve cross the corner. Keep the lens wide throughout.',
-    tip:'Start with a wide source. The prompt sets perspective. A crop cannot add a wider field of view.',
-    values:[0,0,0,1,4,1,28,12]
-  },
-  {
-    title:'Front camera',
-    shot:'A casual arm’s-length iPhone selfie. A shoulder runs off the edge. Eyeline just below the lens, natural skin texture, soft fine detail and uneven window light.',
-    move:'The person holding the phone checks the screen, glances up, and adjusts their wrist. Keep the movement small.',
-    tip:'Use a source shot from arm’s length. Leave a little less headroom than you would in a portrait.',
-    values:[9,-18,-30,3,4,3,32,8]
-  },
-  {
-    title:'Night flash',
-    shot:'A spontaneous iPhone snapshot after dark. Direct on-camera flash catches the nearest face and reflective fabric. Hard shadows behind the subject. Background light falls off quickly.',
-    move:'Use a steady phone light throughout. Let exposure dip briefly when something bright enters the frame, then recover. No flashing effects.',
-    tip:'Use a source with frontal light. The editor adjusts brightness and texture without inventing shadows.',
-    values:[6,22,9,5,8,1,19,28]
-  },
-  {
-    title:'Low light',
-    shot:'A handheld iPhone shot in low light. Keep the mixed colors of existing light sources. Preserve dark corners and a little shadow noise. Allow a moving hand to blur slightly.',
-    move:'Hold on the subject as a bright object crosses the edge of the frame. Let focus hesitate briefly and exposure settle.',
-    tip:'Keep the dark areas dark. Stop increasing texture as soon as the grain draws attention.',
-    values:[4,-10,18,-6,11,2,14,20]
-  },
-  {
-    title:'Digital zoom',
-    shot:'An iPhone photo taken from the back of a crowd with digital zoom. Slight loss of fine detail, an imperfect crop, one obstruction along the edge. No portrait blur.',
-    move:'Begin already zoomed in. Drift a little past the action, correct once and hold. Avoid a continuous push-in.',
-    tip:'Pick a detail in the distance. Use the two offset controls to follow it away from the center.',
-    values:[38,36,-14,-2,7,4,46,5]
-  }
-];
-
-function brief(subject,detail,format,index){
-  const look=looks[index];
-  const video=format==='Video';
-  const shot=video ? look.shot.replace(/photo|snapshot|selfie/, 'recording').replace('Direct on-camera flash','A steady phone light') : look.shot;
-  return {
-    direction:[video?'One continuous eight-second vertical 9:16 iPhone clip.':'A vertical 3:4 iPhone photo.',
-      subject,detail?'Keep this detail visible — '+detail+'.':'',shot,video?look.move:'',
-      'Natural proportions. No text, camera interface, skin retouching or cinematic color grade.'].filter(Boolean).join(' '),
-    motion:video?look.move:'',
-    tip:look.tip
+// Second Angle • shared recipe model for the browser and Node.
+(function (root) {
+  'use strict';
+  const controls = {
+    zoom: ['Digital zoom',1,3,.01,1], shake: ['Handheld',0,100,1,0],
+    x: ['Frame left / right',0,100,1,50], y: ['Frame up / down',0,100,1,50],
+    brightness: ['Exposure',-30,30,1,0], contrast: ['Contrast',50,180,1,100],
+    saturation: ['Saturation',0,200,1,100], warmth: ['Warmth',-100,100,1,0],
+    noise: ['Grain',0,100,1,0], vignette: ['Edge shade',0,100,1,0],
+    sharpness: ['Sharpness',0,100,1,0]
   };
-}
-
-// Only the chosen crop is available for repositioning. Reserve separate space for drift.
-function framing(w,h,t,crop,motion,x=0,y=0){
-  const s=motion/100;
-  const dx=s*(0.010*Math.sin(2.3*t)+0.003*Math.sin(11*t)+0.002*Math.sin(4.1*t));
-  const dy=s*(0.008*Math.cos(3.7*t)+0.002*Math.cos(17*t));
-  const margin=0.036*s;
-  const scale=1+crop/100+margin;
-  return [w*(dx-margin/2-crop*(1+x/100)/200),h*(dy-margin/2-crop*(1+y/100)/200),w*scale,h*scale];
-}
-
-function progress(t,mark,delay){
-  if(mark===null)return 1;
-  const u=Math.min(1,Math.max(0,(t-mark-delay)/0.35));
-  return u*u*(3-2*u);
-}
-
-function brightness(exposure,settle,t){
-  return exposure+settle*0.35*Math.exp(-t*2.4);
-}
-
-if(typeof module!=='undefined')module.exports={looks,brief,framing,brightness,progress};
+  // zoom, shake, vertical center, exposure, contrast, saturation, warmth, grain, shading, detail
+  const table = {
+    'Natural':         [1.04,13,50, 0,107,112,  2,10, 9,23],
+    'Pro Clean':       [1.00, 0,50, 0,100,100,  0, 0, 0,24],
+    'Ultra Raw':       [1.02, 6,50, 1,103,104,  0, 6, 4,32],
+    'Paparazzi Flash': [1.23,62,44,-4,154,114, 13,39,56,78],
+    'Nightclub Phone': [1.31,78,42,-8,145,158,-30,53,62,57],
+    'Golden Hour':     [1.06,16,47, 3,110,125, 48, 6,16,16],
+    '35mm Punch':      [1.10,38,48, 1,131,139, 22,36,34,57],
+    'Vivid':           [1.04,15,50, 3,119,151,  7, 0, 8,62],
+    'Cinematic':       [1.08, 7,48,-3,124, 83,  9,12,38,35],
+    'Cool Ambient':    [1.03,11,49,-1,106, 76,-29,16,26,21],
+    'Retro':           [1.08,35,49, 4, 85, 74, -9,48,29, 9],
+    'Retro Raw':       [1.03,18,50, 2, 92, 95, -5,24,12,20],
+    'Minimal Dream':   [1.03,13,50, 4, 89, 88,  8,12,19, 7],
+    'Editorial Lens':  [1.08,17,48, 0,123,109,  8,15,22,52],
+    'Red Room Flash':  [1.14,49,46,-5,142,165, 85,26,53,61],
+    'Black Void':      [1.05,10,48,-7,137, 77, -5,15,72,41],
+    'Noir':            [1.04,20,50,-1,143,  0,  0,28,51,48],
+    'Clean Noir':      [1.03, 5,50,-1,121, 29,  0, 7,26,42],
+    'Noir Retro':      [1.06,24,50, 1,125, 19,-11,47,42,32],
+    'Mono Punch':      [1.18,46,45,-3,161,  0,  0,35,59,71]
+  };
+  const names=Object.keys(table);
+  const defaults=Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v[4]]));
+  const options={aspect:['source','9:16','16:9','1:1','4:5'],fps:[30,24,60],speed:[1,.75,.5,.25,1.5,2]};
+  function preset(name) {
+    if(!names.includes(name)) throw Error('Unknown preset. Choose one from the list.');
+    const [zoom,shake,y,brightness,contrast,saturation,warmth,noise,vignette,sharpness]=table[name];
+    return {...defaults,name,zoom,shake,y,brightness,contrast,saturation,warmth,noise,vignette,sharpness};
+  }
+  function read(input) {
+    if(!input || typeof input!=='object' || Array.isArray(input)) throw Error('Choose a Second Angle recipe.');
+    const s=input.name==='Original'?{...defaults,name:'Original'}:preset(input.name);
+    for(const [key,[label,min,max,step]] of Object.entries(controls)) {
+      const n=input[key]??s[key];
+      if(typeof n!=='number'||!Number.isFinite(n)||n<min||n>max) throw Error('Check '+label+' ('+min+' to '+max+').');
+      s[key]=Number((Math.round(n/step)*step).toFixed(2));
+    }
+    for(const [k,allowed] of Object.entries(options)) {
+      s[k]=input[k]??allowed[0];
+      if(!allowed.includes(s[k])) throw Error('Unsupported '+k+'.');
+    }
+    return s;
+  }
+  function size(w,h,aspect,max=Infinity) {
+    const [a,b]=aspect==='source'?[w,h]:aspect.split(':').map(Number);
+    const unit=Math.min(w/a,h/b,max/Math.max(a,b));
+    return [a,b].map(dim=>Math.max(2,Math.floor((dim*unit+1e-6)/2)*2));
+  }
+  // Frequencies are in radians per second of output. The same timestamp always matches.
+  const waves=[[.56,3.7,0],[.28,8.9,1.4],[.12,17.4,.7],[.04,31,2.1]];
+  function motion(t,shake) {
+    return .024*shake/100*waves.reduce((v,[a,f,p])=>v+a*Math.sin(f*t+p),0);
+  }
+  function margin(w,h,shake) {
+    return 1+.024*shake/100*Math.max(w/h,h/w);
+  }
+  const api={controls,options,names,preset,read,size,motion,margin,waves};
+  if(typeof module==='object') module.exports=api;
+  else root.Camera=api;
+})(globalThis);

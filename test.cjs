@@ -1,47 +1,56 @@
+'use strict';
 const assert=require('node:assert/strict');
-const {looks,brief,framing,brightness,progress}=require('./camera.js');
-const fs=require('node:fs');
-const html=fs.readFileSync('index.html','utf8');
-const code=fs.readFileSync('studio.js','utf8');
-new Function(code);
-for(const [,id] of code.matchAll(/el\('([^']+)'\)/g)) assert(html.includes('id="'+id+'"'),id);
-assert.equal(looks.length,6);
-for(const mode of ['Photo','Video']){
-  const cards=looks.map((a,i)=>brief('A friend laughing','orange ribbon',mode,i));
-  assert.equal(new Set(cards.map(c=>c.direction)).size,looks.length);
-  for(const c of cards){
-    assert(c.direction.includes('orange ribbon') && c.direction.includes('A friend laughing'));
-    assert(c.direction.includes('iPhone') && c.tip.length>5);
-    assert.equal(!!c.motion,mode==='Video');
-    if(mode==='Photo')assert(!/seconds|film |video/i.test(c.direction));
-    else assert(c.direction.includes('eight-second'));
-  }
-}
-for(const {values} of looks)assert.equal(values.length,8);
-for(const [w,h] of [[1080,1920],[1920,1080],[720,720]]){
-  assert.deepEqual(framing(w,h,0,0,0),[0,0,w,h]);
-  for(let t=0;t<60;t+=1/30){
-    for(const [crop,x,y,,,,drift] of [...looks.map(l=>l.values),[55,100,-100,0,0,0,100],[55,-100,100,0,0,0,100]]){
-      const [left,top,cw,ch]=framing(w,h,t,crop,drift,x,y);
-      assert(left<=0 && top<=0 && left+cw>=w-1e-8 && top+ch>=h-1e-8);
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {execFileSync}=require('node:child_process');
+const C=require('./camera.js');
+const {render}=require('./render.cjs');
+assert.equal(C.names.length,20);
+assert.throws(()=>C.read({name:'__proto__'}));
+assert.throws(()=>C.read({name:'Natural',speed:0}));
+assert.throws(()=>C.read({name:'Natural',zoom:Infinity}));
+const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+const ui=fs.readFileSync(path.join(__dirname,'studio.js'),'utf8');
+for(const [,id] of ui.matchAll(/\$\('([a-zA-Z]+)'\)/g)) assert.ok(html.includes('id="'+id+'"'),id);
+for(const name of C.names) {
+  const recipe=C.read({name});
+  assert.deepEqual(C.read(JSON.parse(JSON.stringify(recipe))),recipe);
+  for(const aspect of C.options.aspect){
+    for(const [a,b] of [[1920,1080],[1080,1920],[801,603]]){
+      const [w,h]=C.size(a,b,aspect,1280);
+      assert.ok(w<=a&&h<=b&&w%2===0&&h%2===0);
+      for(let t=0;t<8;t+=.05){
+        const rad=C.motion(t,recipe.shake);
+        assert.ok(Math.abs(Math.cos(rad))+Math.abs(Math.sin(rad))*Math.max(w/h,h/w)<=C.margin(w,h,recipe.shake)+1e-9);
+      }
     }
   }
 }
-assert(brightness(0,40,0)>brightness(0,40,1));
-assert(Math.abs(brightness(0,40,5))<0.001);
-assert.equal(progress(1,1,0.5),0);
-assert.equal(progress(1.5,1,0.5),0);
-assert.equal(progress(2,1,0.5),1);
-assert.equal(progress(0,null,0.5),1);
-assert(progress(1.6,1,0.5)>0 && progress(1.6,1,0.5)<1);
-console.log('Passed 12 prompts, camera settings, control references, exposure settling and frame coverage.');
-const readme=fs.readFileSync('README.md','utf8');
-const jpg=fs.readFileSync('comparison.jpg');
-assert.equal(jpg.readUInt16BE(0),0xffd8);
-assert.equal(jpg.readUInt16BE(jpg.length-2),0xffd9);
-for(const x of ['A','B']){
-  assert(readme.includes('I picked '+x));
-  assert(html.includes('id="pick'+x+'"'));
+console.log('20 recipes, camera coverage, validation and UI bindings passed.');
+if(process.argv.includes('--video')){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'angle-test-'));
+  const file=n=>path.join(dir,n+'.mp4');
+  const info=f=>JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-show_format','-of','json',f]));
+  try{
+    execFileSync('ffmpeg',['-v','error','-f','lavfi','-i','testsrc2=size=320x180:rate=30:duration=1',
+      '-f','lavfi','-i','anullsrc=r=48000:cl=stereo','-shortest','-c:v','libx264','-c:a','aac',file('input')]);
+    for(const name of C.names){
+      render([file('input'),file(name),name,'end=0.5']);
+      const v=info(file(name)).streams;
+      assert.deepEqual(v.map(x=>x.codec_name),['h264','aac']);
+      assert.equal(+v[0].nb_frames,15);
+    }
+    const settings=path.join(dir,'recipe.json');
+    fs.writeFileSync(settings,JSON.stringify(C.read({name:'Natural',aspect:'9:16',fps:24,speed:.25})));
+    render([file('input'),file('short'),settings,'start=0.25','end=0.75']);
+    const cut=info(file('short'));
+    assert.equal(cut.streams[0].width,100);
+    assert.equal(cut.streams[0].height,180);
+    assert.ok(Math.abs(cut.streams[0].duration-2)<.15);
+    assert.ok(Math.abs(cut.streams[1].duration-2)<.18);
+    assert.throws(()=>render([file('input'),file('short')]),/already exists/);
+    render([file('input'),file('mute'),'Noir','audio=off']);
+    render([file('mute'),file('silent'),'Pro Clean']);
+    assert.equal(info(file('silent')).streams.length,1);
+    console.log('MP4, silent input, trim, recipe, speed, audio timing and overwrite checks passed.');
+  }finally{fs.rmSync(dir,{recursive:true,force:true})}
 }
-assert(html.includes('src="comparison.jpg"') && readme.includes('](comparison.jpg)'));
-console.log('A/B example and reveal controls present.');

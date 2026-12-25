@@ -1,67 +1,68 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>iPhone Aesthetic · Second Angle · Fork the Idea</title>
-<style>
-*{box-sizing:border-box}body{background:#f4f0e6;color:#20211f;font:16px/1.48 system-ui;margin:0 auto;width:min(1180px,92%)}
-header,nav,.line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-header{padding:22px 0;border-bottom:2px solid}small,header,output{font: bold 12px monospace;letter-spacing:1px;text-transform:uppercase}
-h1{font:900 clamp(42px,7vw,92px)/1 system-ui;letter-spacing:-.075em;margin:26px 0 10px}
-em{font-style:normal;color:#b23619}p{margin:10px 0 18px}main{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:34px 0}
-section{min-width:0}label{display:block;font-weight:600}input,button,select,textarea{font:inherit;color:inherit;max-width:100%;accent-color:#f66c42}
-textarea,select,input[type=text]{background:#fffdf7;border:1px solid #b6b3a7;border-radius:6px;padding:10px}
-textarea,input[type=text]{width:100%;display:block;margin:6px 0 14px;resize:vertical}
-button,.pick{border:1px solid currentColor;border-radius:6px;background:transparent;padding:10px 12px;cursor:pointer;font-weight:600}
-button:hover,.pick:hover{outline:2px solid #f66c42}button[aria-pressed=true],.accent{background:#b23619;color:white;border-color:#b23619}
-button:disabled{opacity:.5;cursor:default}nav{margin:20px 0;display:grid;grid-template-columns:1fr 1fr}#tip{font-size:14px;color:#62594c}article{border-top:1px solid #a3a298;padding:16px 0}
-.panel{background:#20211f;color:#fbf9ef;padding:20px;border-radius:12px;align-self:start}
-#stage{background:#10110f;display:grid;place-items:center;min-height:240px;margin:16px 0;text-align:center;border:1px dashed #777;overflow:hidden}
-canvas{max-width:100%;max-height:52vh}#stage p{padding:30px;color:#ccc}fieldset{padding:0;border:none;margin:0;min-width:0}
-#knobs label{display:grid;grid-template-columns:112px 1fr 42px;gap:8px;padding:5px 0;align-items:center;font-size:14px}
-input[type=range]{width:100%;min-width:0}output{text-align:right;color:#ff936f}#note{font-size:14px;color:#e2dece}
-footer{padding:20px 0;border-top:1px solid;margin-top:30px}video{width:100%;max-height:150px}
-@media(max-width:850px){main{display:block}.panel{margin-top:24px}nav button{flex:auto;font-size:14px}}
-.quiz{margin-top:14px;border:1px solid #b6b3a7;border-radius:10px;padding:12px 16px}
-.quiz summary{font-weight:650;cursor:pointer}.quiz img{display:block;width:100%;height:auto;border-radius:8px;margin:14px 0}
-.quiz .line button{flex:1}.quiz p{margin-bottom:6px}
-</style>
-<header><span>◩ &nbsp; Fork the Idea</span><span>Second Angle &nbsp; / &nbsp; 01</span></header>
-<h1>iPhone <em>Aesthetic.</em></h1>
-<p>One scene, six phone-camera looks. Try a prompt or open a photo or clip to compare the edits.</p>
-<details class="quiz">
-<summary>Take the A/B challenge · Which one feels like a friend sent it?</summary>
-<div style="max-width:760px;margin:auto">
-<img src="comparison.jpg" alt="A and B show two generated photographs of a woman laughing with a bouquet beside a car.">
-<div class="line"><button id="pickA">A · Left</button><button id="pickB">B · Right</button></div>
-<p role="status" id="reveal">Both images are generated. Make a choice to reveal the camera direction.</p>
-</div>
-</details>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111215">
+<title>Second Angle • iPhone Aesthetic video editor</title>
+<meta name="description" content="Give a video the feel of a phone recording. Trim, reframe, add handheld movement and grain, then export locally. A Fork the Idea studio tool.">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true"></span><strong>Second Angle</strong><span class="tag">iPhone Aesthetic</span></div>
+  <div class="row"><button id="open">＋ Open clips</button><button class="primary" id="export" disabled>Export video ↓</button><button id="cancel" hidden>Cancel export</button></div>
+</header>
+<input type="file" multiple id="file" accept="video/*,image/jpeg,image/png,image/webp,.mov,.mp4,.m4v,.webm" hidden>
+<input type="file" id="recipe" accept=".json,application/json" hidden>
 <main>
-<section>
-<div class="line"><small>01 / Choose a look</small><select id="mode" aria-label="Prompt type"><option>Photo</option><option>Video</option></select></div>
-<nav id="choices" aria-label="Camera look"></nav>
-<label>What’s in the frame?<textarea id="moment" rows="2">A friend laughs while trying to fit a giant bouquet into the back seat of a small car.</textarea></label>
-<label>Detail to keep<input type="text" id="detail" value="a bright orange ribbon hanging out of the door"></label>
-<article><div class="line"><small>Image or video prompt</small><button data-copy="prompt">Copy prompt</button></div><p id="prompt"></p><p id="tip"></p></article>
-<button id="save">Save all six prompts ↓</button> <button id="workflow">Save this workflow ↓</button>
-<p role="status" id="feedback"></p>
+<section class="monitor">
+  <div class="row between"><div class="file"><span id="filename">Open a video</span><small id="meta"></small></div>
+    <div class="group" id="views" aria-label="Video comparison">
+      <button data-mode="source">Source</button><button data-mode="split" aria-pressed="true">Split</button><button data-mode="edit">Edit</button>
+    </div>
+  </div>
+  <div class="well" id="well">
+    <button id="empty">Choose demo.mp4 or drop up to 20 clips here</button><div id="stage" hidden>
+      <canvas id="screen" width="1280" height="720" aria-label="Video preview"></canvas>
+      <div id="guide" hidden><b>● REC</b><span id="lens"></span></div><div id="compare">
+        <span class="badge left">SOURCE</span><span class="badge right" id="look"></span>
+        <div id="divider"><b>‹ ›</b></div>
+        <input id="split" type="range" min="0" max="100" value="40" aria-label="Drag across the frame to compare the edit">
+      </div>
+    </div>
+  </div>
+  <div id="transport">
+    <div class="row between"><button id="play" aria-label="Play or pause">▶</button><span id="time">0:00.0</span>
+      <input type="range" aria-label="Video position" id="seek" value="0" step=".001" min="0" max="1"><span id="duration">0:00.0</span>
+      <button id="sound">Unmute</button>
+    </div>
+    <div class="row trim"><button id="setIn">Set in</button><span id="in">0:00.0</span><button id="setOut">Set out</button><span id="out">0:00.0</span><button id="clear">Full clip</button><small id="length"></small></div>
+  </div>
+  <div id="reel" hidden><div class="row between"><strong>Sequence</strong><button id="append">＋ Add clips</button></div><div id="clips"></div><small>Choose a clip to trim it. All clips share one look and export in order at the selected frame size.</small></div>
+  <div class="row info"><p id="status" role="status">Choose a local clip to start. Nothing uploads.</p><a id="save" hidden>Download again</a></div>
+  <div class="lesson"><h2>One clip, three takes</h2><p>Try the same moment three ways. Drag the divider across the frame, then share your favorite settings with a friend.</p>
+    <div class="row quick"><button data-preset="Natural">01　Candid</button><button data-preset="Paparazzi Flash">02　Flash</button><button data-preset="Mono Punch">03　Mono</button></div>
+    <p id="tip"></p>
+    <button id="demo" hidden class="text">Reload sample ↻</button>
+  </div>
 </section>
-<section class="panel">
-<div class="line"><small>02 / Try it on your media</small><button id="open">+ Open media</button><input type="file" id="file" accept="image/*,video/*" hidden></div>
-<div id="stage"><p id="intro">Open your own photo or clip.<br>Switch looks, then tap Original to compare.<br>Nothing leaves this browser.</p><canvas hidden></canvas></div>
-<video hidden playsinline controls muted></video>
-<fieldset id="edit"><div id="knobs"></div>
-<div id="timing" hidden>
-<p>Set a crop and offsets for the end of the move. Pause the source at the action, then mark it.</p>
-<div class="line"><button id="mark">Mark action</button><output id="at">No mark</output><button id="clear">Clear</button></div>
-<label>Delay <output id="seconds">0.5 s</output><input id="delay" type="range" min="0" max="2" step="0.1" value="0.5"></label>
-</div>
-<div class="line"><button id="compare" aria-pressed="false">Original</button><button id="still" disabled>Save JPG</button><button id="clip" class="accent" disabled>Save clip</button></div></fieldset>
-<p id="note" role="status">Video exports are silent. Keep the source audio in your timeline.</p>
-</section>
+<aside>
+  <div class="row between"><h2>Phone look</h2><button class="text" id="reset">Reset look</button></div>
+  <div class="row choose"><select id="preset" aria-label="Choose a phone look"></select><button id="random">Shuffle</button></div>
+  <div class="settings">
+    <label>Frame<select id="aspect"><option value="source">Original</option><option>9:16</option><option>16:9</option><option>1:1</option><option>4:5</option></select></label>
+    <label>Speed<select id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="0.75">¾×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+    <label>FPS<select id="fps"><option>24</option><option selected>30</option><option>60</option></select></label>
+  </div>
+  <details open><summary>Framing &amp; motion</summary><div class="row lenses"><button data-zoom="1">1×</button><button data-zoom="2">2×</button><button data-zoom="3">3×</button><label class="check"><input id="hud" type="checkbox"> Guides</label></div><div id="motion"></div><small>In Edit view, tap the picture to place a zoomed crop. Guides stay out of the export.</small></details>
+  <details open><summary>Light &amp; texture</summary><div id="grade"></div></details>
+  <div class="row output"><label>Quality <select id="quality"><option value="5">Small</option><option value="10" selected>High</option><option value="18">Max</option></select></label><label>Still <select id="still"><option>JPG</option><option>PNG</option></select></label><button id="snapshot">Save frame</button></div>
+  <label class="check"><input type="checkbox" id="audio" checked> Keep clip audio on export</label>
+  <div class="row recipes"><button id="share">Copy look link</button><button id="store">Save recipe</button><button id="load">Load</button></div>
+  <small>Recipes carry the settings only. Your files stay on this device.</small>
+</aside>
 </main>
-<footer>Use your own media. Ask before sharing a friend’s likeness. Label fictional scenes when sharing.</footer>
-<script src="camera.js"></script>
-<script src="studio.js"></script>
-</html>
+<footer><a href="https://github.com/ForkTheIdea/second-angle">Fork the Idea ↗</a><span>Take an idea. Make it yours.</span><a href="https://github.com/ForkTheIdea/second-angle#how-it-works">How it works</a></footer>
+<video id="video" playsinline muted preload="auto" hidden></video>
+<script src="camera.js"></script><script src="preview.js"></script><script src="studio.js"></script>
+</body></html>

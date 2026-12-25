@@ -1,106 +1,61 @@
-# iPhone Aesthetic
+# Second Angle · iPhone Aesthetic
 
-**Which one feels like a friend just texted it to you, A or B?**
+**How would this scene feel if a friend had filmed it on their phone?**
 
-![Two generated views of a friend trying to fit a huge bouquet into a car. A is close with a sharp background. B is framed farther back with a soft background.](comparison.jpg)
+Open a clip, drag the line across the moving picture, then dial the camera movement up or down. Watch the edges of the frame. A small turn of the wrist can change who you imagine is behind the camera.
 
-Both images are generated. Choose first, then tap your answer.
+![The same two seconds, first as shot and then with Paparazzi Flash. The right side crops closer and shifts with a handheld movement.](comparison.gif)
 
-<details>
-<summary><strong>I picked A</strong></summary>
+**[Download the editor](https://github.com/ForkTheIdea/second-angle/archive/refs/heads/main.zip)** · Unzip the folder and open `index.html` in a recent desktop browser. Choose the included [demo.mp4](demo.mp4) or open your own footage. All processing happens on your device. No account, API key or install required for the browser editor.
 
-We aimed for the casual iPhone look in A. The flowers crowd the lens, the car in the background stays sharp and the building leans into the frame. Think about which detail you noticed first.
+The two-second example pairs the supplied source with a **Paparazzi Flash** render. Watch the light above her head and the space around her shoulders as she turns. The right side crops closer, tilts, increases contrast and darkens the corners.
 
-**Steal this line for your next prompt**
+## Give a friend the same two seconds
 
-```text
-Hold the phone a step too close. Leave the parked cars in focus and let the edge of the frame cut through the flowers.
+1. Open a video. Pause, scrub to your moment and press **Set in**. Move forward two seconds and press **Set out**.
+2. Pick **Natural**. Use **Split** to compare the original framing with the edit on the same frame. Drag the line all the way across.
+3. Try **Nightclub Phone**, then turn **Handheld** down to zero. Bring it back just until you can feel someone holding the phone.
+4. In **Edit**, tap **2×** and click toward the person reacting to the moment. Try **½×** for the replay. Play both versions.
+5. **Export video** saves the edit without the divider or guides. **Save recipe** makes a tiny JSON file. Send that to a friend and have them load it on different footage. What did they have to change?
+
+Try it on a staged music video to get a handheld cutaway, on a birthday clip to catch the person behind the cake, or on a polished generated shot to make it fit between two clips from your camera roll.
+
+## Cut a sequence
+
+Open up to 20 videos together, or use **Add clips**. Select a clip to trim it, move it earlier with **←**, or remove it with **×**. Choose a frame, speed and look for the whole sequence. The selected clip sets the output size. **Join & export** plays the cuts in order and saves one file. Use matching source dimensions or choose a fixed frame such as 9:16 for mixed footage.
+
+The sound button controls monitoring. **Keep clip audio** controls the export. The editor reads the audio track in your file and never asks for microphone access. Photos open one at a time. Use **Save frame** on video or export an image as JPG or PNG.
+
+## How it works
+
+- **Framing** starts with the chosen aspect ratio, then a 1–3× crop. The two position sliders move the crop across available pixels.
+- **Handheld** combines four small rotations over time. Extra space around the crop keeps the corners covered. Set movement to zero for a locked frame.
+- **Color and texture** combine exposure, contrast, saturation, warmth, sharpness, changing grain and edge shading. The 20 looks are editable starting points. They simulate a phone recording and make no claim to reproduce a particular Apple camera pipeline.
+- **Recipes** contain the look, crop, speed, frame rate and aspect ratio. They leave out files, filenames and trim points. In a hosted copy, **Copy look link** puts the settings in the URL fragment. The offline version copies JSON.
+
+## Export notes
+
+Browser recording runs in real time. Leave the tab visible until the download finishes. MP4 is preferred, with WebM as a fallback. Frame rate is a target, and a busy device can drop frames. The long edge is capped at 1920 pixels for video and 4096 for stills. H.264 MP4 is a good starting point if a MOV or HEVC file won't open. Very slow playback can mute audio in some browsers.
+
+For a controlled H.264 MP4 render of a single clip, use Node.js 20+ and FFmpeg with ffprobe and libx264 on your PATH. No npm packages are needed.
+
+```sh
+node render.cjs --list
+node render.cjs input.mov take.mp4 "Natural" start=0 end=2
+node render.cjs input.mp4 vertical.mp4 "Nightclub Phone" aspect=9:16 zoom=1.2 shake=28
+node render.cjs input.mp4 replay.mp4 second-angle.json speed=0.5 fps=30
 ```
 
-</details>
+Times are in seconds of the source. The renderer keeps the first audio track when present and adjusts its tempo. Add `audio=off` to omit it. It preserves the cropped resolution with even dimensions, and refuses to overwrite an existing file. The browser and FFmpeg share the same controls and movement model. Their color, sharpening and grain filters can produce slightly different pixels.
 
-<details>
-<summary><strong>I picked B</strong></summary>
+## Build your own studio
 
-B could feel like a friend using Portrait mode. The softer background and careful framing draw your eye to her face and the ribbon. We aimed for a quick wide-angle phone snap in A.
+We started with Midjourney. Once a still could move, we kept asking how to make that shot feel like it belonged beside footage we filmed ourselves. One of our favorite fixes was to crop a little too close and let the camera move.
 
-**Try changing just the camera direction**
+Over time we connected tools for images, motion, sound and editing. Picture a small ComfyUI graph, except half the connections live in our heads and the rest run on our machines. This is the first piece of that multimedia workflow we’re sharing.
 
-```text
-Step back until the whole bouquet fits. Keep the face and the orange ribbon sharp, with a soft background.
-```
+Fork [camera.js](camera.js) to add a look. [preview.js](preview.js) draws frames, [studio.js](studio.js) handles the timeline and recording, and [render.cjs](render.cjs) turns a recipe into FFmpeg filters. Run `node test.cjs` for recipe checks, or `node test.cjs --video` to render every look and verify audio timing, trim and output protection.
 
-</details>
-
-## Your turn
-
-Replace the bouquet with something from your own group chat. Keep the subject the same and change only the camera direction. Show both results to a friend. Ask which one they would have sent and what gave it away.
-
-The comparison above illustrates two different generation directions. The local editor lets you test framing, motion and texture on media you bring to it.
-
-## Try the same scene two ways
-
-**Photo · 0.5× ultra-wide**
-
-```text
-A friend is laughing while trying to fit a huge bouquet into the back seat
-of a small car. Vertical 3:4 iPhone snapshot, 0.5× rear lens. The person
-taking it is standing too close. Flowers fill the near corner, one elbow
-is cut off and an orange ribbon hangs out of the door. Keep the parked
-cars in the background readable. Ordinary daylight, natural skin texture.
-```
-
-**Video · 1× rear camera**
-
-Use the same subject and setting. Try this as an eight-second video prompt.
-
-```text
-A friend tries to fit a huge bouquet into the back seat of a small car.
-One continuous vertical iPhone recording, 1× rear camera, handheld.
-Start on the flowers. The car door closes on the orange ribbon. The
-person filming notices a beat late, tilts down to the ribbon and holds
-there as the door opens again. Available daylight. No cuts or slow motion.
-```
-
-Now change just one thing. Have the camera follow the ribbon **before** the door closes. Which version feels rehearsed? Which feels like someone happened to catch it?
-
-### See the timing change on your own clip
-
-Open a clip in the editor. Pick **Digital zoom**, pause the source at the action and set the horizontal and vertical sliders to frame the detail. Click **Mark action**. Play from the start with **Delay** at zero, then again at 0.5 seconds. The crop moves from the center to the selected detail. The delay changes when that move starts.
-
-## Six ways to get the look
-
-| Look | Tell the image or video tool | Try in the local editor |
-| --- | --- | --- |
-| 1× Everyday | Frame from chest height and leave the background readable. | A slightly off-center crop and a small amount of drift. |
-| 0.5× Ultra wide | Put something close to the lens. Keep faces near the middle. | Start wide and keep the crop at zero. |
-| Front camera | Let a shoulder run off the edge and the eyes glance toward the screen. | Shift the crop and soften fine detail. |
-| Night flash | Light the nearest subject directly and let the background fall away. | Use a source with frontal light. Try a small brightness lift. |
-| Low light | Keep competing light colors and let a moving hand blur. | Lower exposure and add a little texture. |
-| Digital zoom | Shoot through a crowd. Let a shoulder get in the way. | Crop into a distant detail. Soften it slightly and try more drift. |
-
-## Try it on your own media
-
-Download **Code → Download ZIP**, unzip the folder and open **index.html** in desktop Chrome. Keep both JavaScript files beside it. No account, installation or server required.
-
-1. Choose **Photo** or **Video**. Replace the subject and the detail you want to keep. Switch looks and copy the prompt into your creative tool.
-2. Open an image or short clip. Switch between looks and tap **Original** to compare the same frame. Adjust **Crop** before using the horizontal and vertical controls. For clips that already move, try zero drift first.
-3. Save a JPG or silent clip. **Save this workflow** keeps your image prompt, motion directions and slider values together in a text file. Pass it to a friend and see how differently they shoot it.
-
-The editor works locally on the media you supply. It can crop, soften, adjust light, add texture and move the frame. Lens perspective, focus changes, the timing of a reaction and the direction of light belong in the source shot or prompt. The looks are creative approximations. The app does not generate media or reproduce Apple’s camera processing.
-
-## How we put it together
-
-We started with Midjourney. Once we had a still we liked, we wanted to see what would happen if we could keep that moment going for another few seconds.
-
-Today a single shot might start as a still, go through a video tool, pick up a few seconds of footage we filmed ourselves and land in a local editor. If you’ve seen a ComfyUI graph, imagine a simpler version where half the connections are still in our heads.
-
-We’re putting those connections on paper and sharing the code. Take one part for your own studio. Try putting it between two tools you already use. If you’re stuck, [tell us what goes in, what comes out and what you wish happened in between](https://github.com/ForkTheIdea/second-angle/issues). We’d love to work on it with you.
-
-## Fork the experiment
-
-Add a look in [camera.js](camera.js). Give it a framing prompt, a motion cue, a practical tip and eight starting values. The values control crop, horizontal and vertical position, exposure, texture, softness, drift and light settling. [studio.js](studio.js) handles local preview and export. Run `node test.cjs` to check the prompts, control references and crop coverage.
-
-Exports retain the source aspect ratio with even-pixel rounding. Photos are limited to 4096 pixels on the long edge and clips to 1920. Video records in real time at up to 30 fps as WebM or MP4 depending on browser support. Keep the tab visible. Use the original soundtrack separately. Ask before sharing someone’s likeness and label imagined scenes.
+[Show us what you connected](https://github.com/ForkTheIdea/second-angle/issues). Tell us the two tools you’re trying to join and the part you still have to do by hand. We’d love to build that next piece with you.
 
 *Fork the Idea · Take an idea. Make it yours.*
